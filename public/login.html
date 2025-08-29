@@ -1,0 +1,153 @@
+<!-- <!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Page</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="cover">
+      <div class="front">
+        <img src="images/frontImg.jpg" alt="Login Cover Image">
+        <div class="text">
+          <span class="text-1">Your files, safe and accessible<br> anytime</span>
+          <span class="text-2">Let's get connected</span>
+        </div>
+      </div>
+    </div>
+    <div class="forms">
+      <div class="form-content">
+        <div class="login-form">
+          <div class="title">Login</div>
+          <form action="/login" method="post">
+            <div class="input-boxes">
+              <div class="input-box">
+                <i class="fas fa-envelope"></i>
+                <input type="email" name="email" placeholder="Enter your email" required>
+              </div>
+              <div class="input-box">
+                <i class="fas fa-lock"></i>
+                <input type="password" name="password" placeholder="Enter your password" required>
+              </div>
+              <div class="button input-box">
+                <input type="submit" value="Submit">
+              </div>
+              <div class="text sign-up-text">Don't have an account? <a href="signup.html">Signup now</a></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Page</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* You can add additional styles here if needed */
+    .error-message {
+      color: red;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .success-message {
+      color: green;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="cover">
+      <div class="front">
+        <img src="images/frontImg.jpg" alt="Login Cover Image">
+        <div class="text">
+          <span class="text-1">Your files, safe and accessible<br> anytime</span>
+          <span class="text-2">Let's get connected</span>
+        </div>
+      </div>
+    </div>
+    <div class="forms">
+      <div class="form-content">
+        <div class="login-form">
+          <div class="title">Login</div>
+          <form action="/login" method="post" id="loginForm">
+            <div class="input-boxes">
+              <div class="input-box">
+                <i class="fas fa-envelope"></i>
+                <input type="email" name="email" placeholder="Enter your email" required>
+              </div>
+              <div class="input-box">
+                <i class="fas fa-lock"></i>
+                <input type="password" name="password" placeholder="Enter your password" required>
+              </div>
+              <div class="button input-box">
+                <input type="submit" value="Submit">
+              </div>
+              <div class="text sign-up-text">Don't have an account? <a href="signup.html">Signup now</a></div>
+            </div>
+          </form>
+          <!-- Error and Success Messages -->
+          <div id="errorMessage" class="error-message" style="display:none;"></div>
+          <div id="successMessage" class="success-message" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault(); 
+
+      const formData = new URLSearchParams(new FormData(event.target)); 
+      const errorMessageDiv = document.getElementById("errorMessage");
+      const successMessageDiv = document.getElementById("successMessage");
+
+      errorMessageDiv.style.display = "none";
+      successMessageDiv.style.display = "none";
+
+      try {
+        const response = await fetch("/login", {
+          method: "post",
+          body: formData,
+          headers: { "Content-Type": "application/x-www-form-urlencoded" }
+        });
+
+        const data = await response.json(); 
+
+        if (response.ok && data.success) {
+          successMessageDiv.innerHTML = "Login successful! Redirecting...";
+          successMessageDiv.style.display = "block";
+
+          setTimeout(() => {
+            window.location.href = data.redirect; 
+          }, 2000);
+        } else {
+          errorMessageDiv.innerHTML = data.message || "Login failed. Please try again.";
+          errorMessageDiv.style.display = "block";
+        }
+
+      } catch (error) {
+        errorMessageDiv.innerHTML = "An error occurred while processing your request.";
+        errorMessageDiv.style.display = "block";
+      }
+    });
+  </script>
+</body>
+
+</html>
+

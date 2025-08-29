@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Text Editor</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div class="editor-container">
+        <h2>Web Text Editor</h2>
+        <div class="file-selection">
+            <input type="text" id="filename" placeholder="Enter filename" autocomplete="off">
+        </div>
+        
+        <textarea id="fileContent" rows="10" placeholder="File content will appear here..."></textarea>
+        <p id="fileStats">Lines: 0 | Characters: 0</p>
+
+        <button type="button" onclick="saveFile()">Save Changes</button>
+
+        <!-- File Upload Form -->
+        <form id="uploadForm" enctype="multipart/form-data">
+            <input type="file" id="fileInput" />
+            
+            <button type="submit">Upload File</button>
+        </form>
+
+        <!-- Additional Buttons -->
+        <div class="buttons">
+            <button type="button" onclick="saveFile()">Save Changes</button>
+            <button type="button" onclick="loadFile()">Load</button>
+            <button type="button" onclick="editText()">Edit</button>
+            <button type="button" onclick="clearText()">Clear</button>
+            <!-- <button type="button" onclick="deleteFile()">Delete File</button> -->
+            <button type="button" onclick="downloadFile()">Download File</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const fileInput = document.getElementById('fileInput').files[0];
+
+    if (!fileInput) {
+        alert('Please select a file.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', fileInput);
+
+    try {
+        const response = await fetch('/uploadText', {
+            method: 'POST',
+            body: formData
+        });
+        const data = await response.json();
+        alert(data.message);
+        
+        // After successful upload, load the file content
+        document.getElementById('filename').value = fileInput.name;
+        await loadFile();
+    } catch (error) {
+        console.error('Error uploading file:', error);
+        alert('Failed to upload file.');
+    }
+});
+
+        async function loadFile() {
+    const filename = document.getElementById('filename').value;
+    if (!filename) {
+        alert('Please enter a filename');
+        return;
+    }
+
+    try {
+        const response = await fetch(`/fileText/${filename}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('fileContent').value = data.content;
+        } else {
+            alert(data.message || 'Error loading file');
+        }
+    } catch (error) {
+        console.error('Error loading file:', error);
+        alert('Failed to load file');
+    }
+}
+
+
+async function saveFile() {
+    const filename = document.getElementById('filename').value;
+    const content = document.getElementById('fileContent').value;
+
+    if (!filename) {
+        alert('Please enter a filename');
+        return;
+    }
+
+    try {
+        const response = await fetch(`/update/${filename}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ content })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+            alert('File saved successfully');
+        } else {
+            alert(data.message || 'Error saving file');
+        }
+    } catch (error) {
+        console.error('Error saving file:', error);
+        alert('Failed to save file');
+    }
+}
+        function downloadFile() {
+            const filename = document.getElementById('filename').value || 'untitled.txt';
+            const content = document.getElementById('fileContent').value;
+
+            if (!content) {
+                alert('Nothing to download. Please enter some text.');
+                return;
+            }
+
+            // Create a Blob with the textarea content
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+
+            // Create a temporary link element to trigger download
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename.endsWith('.txt') ? filename : `${filename}.txt`; // Ensure .txt extension
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }
+async function deleteFile() {
+    const filename = document.getElementById('filename').value;
+
+    if (!filename) {
+        alert('Please enter a filename');
+        return;
+    }
+
+    try {
+        const response = await fetch(`/file/${filename}`, {
+            method: 'DELETE'
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+            alert('File deleted successfully');
+            document.getElementById('fileContent').value = '';
+            document.getElementById('filename').value = '';
+        } else {
+            alert(data.message || 'Error deleting file');
+        }
+    } catch (error) {
+        console.error('Error deleting file:', error);
+        alert('Failed to delete file');
+    }
+}
+
+function clearText() {
+    document.getElementById('fileContent').value = '';
+}
+
+function editText() {
+    document.getElementById('fileContent').focus();
+}
+    </script>
+</body>
+</html>

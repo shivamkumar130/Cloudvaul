@@ -1,0 +1,1 @@
+lgta hai text editor ke liye alag se 'upload' function create krna hoga and new table bhi bnan hoga i.e. EditorFiles

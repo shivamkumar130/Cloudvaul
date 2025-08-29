@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Vault</title>
+    
+    <!-- Materialize CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="tab.css">
+
+    <style>
+        .logout-btn {
+            position: absolute;
+            top: 10px;
+            right: 100px;
+            background-color: red;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .logout-btn:hover {
+            background-color: darkred;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar-fixed" style="width: 100%;">
+        <nav class="nav-extended white">
+            <div class="nav-wrapper white">
+                <ul>
+                    <li><a href="#!" class="title grey-text text-darken-1">Cloud Vault</a></li>
+                </ul>
+                <!-- <div class="search-wrapper">
+                    <i class="material-icons">search</i>
+                    <input type="search" name="Search" placeholder="Search Drive">
+                </div> -->
+                 <ul class="right">
+                <!--    <li><a href="javascript:void(0);" onclick="openBlankPage('apps')"><i class="material-icons grey-text text-darken-1">apps</i></a></li>
+                    <li><a href="javascript:void(0);" onclick="openBlankPage('notifications')"><i class="material-icons grey-text text-darken-1">notifications</i></a></li> -->
+                    <li><button class="logout-btn" onclick="logoutUser()">Logout</button></li>
+                </ul> 
+            </div>
+            <div class="nav-wrapper nav-2 blue lighten-1">
+                <ul>
+                    <li><a href="javascript:void(0);" onclick="uploadFile()" class="waves-effect waves-light btn white blue-text">Add File</a></li>
+                    <input type="file" id="fileInput" style="display: none;">
+                </ul>
+                <ul class="right">
+                    <!-- <li><a href="javascript:void(0);" onclick="openBlankPage('view_module')"><i class="material-icons white-text">view_module</i></a></li>
+                    <li><a href="javascript:void(0);" onclick="openBlankPage('info')"><i class="material-icons white-text">info</i></a></li>-->
+                    <li><a href="javascript:void(0);" onclick="openBlankPage('settings')"><i class="material-icons white-text">settings</i></a></li> 
+                </ul>
+            </div>
+        </nav>
+    </div>
+
+    <div class="container-fluid">
+        <div class="flex-container">
+            <!-- Sidebar -->
+            <ul class="side-nav fixed transparent z-depth-0" style="width: 25%; min-width: 250px;">
+                <li><a href="javascript:void(0);" onclick="openBlankPage('computers')"><i class="material-icons">devices</i> Computers</a></li>
+                <!-- <li><a href="javascript:void(0);" onclick="openBlankPage('shared')"><i class="material-icons">people</i> Shared with me</a></li> -->
+                <!-- <li><a href="javascript:void(0);" onclick="openBlankPage('recent')"><i class="material-icons">access_time</i> Recent</a></li> -->
+                <li class="active"><a href="javascript:void(0);" onclick="openBlankPage('myDrive')"><i class="material-icons red-text text-darken-1">dashboard</i> My Drive</a></li>
+                <!-- <li><a href="javascript:void(0);" onclick="openBlankPage('googlePhotos')"><i class="material-icons">photo</i> Google Photos</a></li> -->
+                <li><a href="javascript:void(0);" onclick="openBlankPage('starred')"><i class="material-icons">star</i> Starred</a></li>
+                <li><a href="javascript:void(0);" onclick="openBlankPage('trash')"><i class="material-icons">delete</i> Trash</a></li>
+                <li><div class="divider"></div></li>
+                <!-- <li><a href="javascript:void(0);" onclick="openBlankPage('backup')"><i class="material-icons">cloud</i> Backup</a></li>
+                <li><a href="javascript:void(0);" onclick="openBlankPage('upgradeStorage')"><i class="material-icons">storage</i> Upgrade Storage</a></li> -->
+                <button id="editCodeBtn" class="btn waves-effect waves-light">Edit Code/Text File</button>
+                    <script>
+                        document.getElementById("editCodeBtn").addEventListener("click", function() {
+                            window.location.href = "../Editor/index.html";
+                        });
+                    </script>
+            </ul>
+
+            <!-- Main Content Area -->
+            <div class="main-content" style="width: 75%; padding: 20px;">
+                <div id="contentContainer">
+                    <h5>Welcome to Cloud Vault</h5>
+                    <!-- <p>Click on any of the sidebar options to view content or features.</p> -->
+                </div>
+                <div id="myDriveContent" class="folder-container" style="display:none;">
+                    <h5>My Drive</h5>
+                    <button class="waves-effect waves-light btn red" onclick="createFolder()">Create Folder</button>
+                    <div id="foldersList">
+                        <div class="folder" onclick="selectFolder(1)"> <!-- Folder ID is 1 -->
+                            <i class="material-icons">folder</i> Folder 1
+                        </div>
+                    </div>
+                </div>
+                <div id="uploadedImages" class="uploaded-images-container" style="display: none;">
+                    <h5>Uploaded Files</h5>
+                    <div id="imageList"></div>
+                </div>
+                <div id="starredFilesSection" class="uploaded-images-container" style="display: none;">
+                    <h5>⭐ Starred Files</h5>
+                    <div id="starredFilesList"></div>
+                </div>
+                <div id="trashFilesSection" class="uploaded-images-container" style="display: none;">
+                    <h5>🗑️ Trash Files</h5>
+                    <div id="trashFilesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- <button id="editCodeBtn" class="btn waves-effect waves-light">Edit Code/Text File</button>
+    <script>
+        document.getElementById("editCodeBtn").addEventListener("click", function() {
+            window.location.href = "../Editor/index.html";
+        });
+    </script> -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
+    <script>
+        function openBlankPage(page) {
+            const contentContainer = document.getElementById("contentContainer");
+            const myDriveContent = document.getElementById("myDriveContent");
+            const uploadedImages = document.getElementById("uploadedImages");
+            const starredSection = document.getElementById("starredFilesSection");
+            const trashSection = document.getElementById("trashFilesSection");
+
+            // Hide all sections
+            contentContainer.style.display = 'none';
+            myDriveContent.style.display = 'none';
+            uploadedImages.style.display = 'none';
+            starredSection.style.display = 'none';
+            trashSection.style.display = 'none';
+
+            if (page === 'myDrive') {
+                myDriveContent.style.display = 'block'; // Show the "My Drive" section
+            } else if (page === 'uploadedFiles' || page === 'computers') {
+                loadUploadedImages(); // Fetch files when this section is opened
+                uploadedImages.style.display = 'block'; // Show the "Uploaded Files" section
+            } else if (page === 'starred') {
+                loadStarredFiles();
+                starredSection.style.display = 'block'; // Show the "Starred Files" section
+            } else if (page === 'trash') {
+                loadTrashFiles();
+                trashSection.style.display = 'block'; // Show the "Trash Files" section
+            } else {
+                contentContainer.innerHTML = `<h5>${page.charAt(0).toUpperCase() + page.slice(1)}</h5><p>Content for ${page}.</p>`;
+                contentContainer.style.display = 'block';
+            }
+        }
+
+        function uploadFile() {
+            document.getElementById('fileInput').click();
+            document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+        }
+
+/*************  ✨ Windsurf Command ⭐  *************/
+/**
+ * Handles the file upload process when a file is selected by the user.
+ * Prompts the user if they want to protect the file with a password,
+ * and sends the file along with the optional password to the server.
+ * If the file already exists on the server, the user is prompted to
+/*******  308504ad-a186-486c-9da6-c3f428d66b5c  *******/
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const protectFile = confirm("Do you want to protect your file with a password?");
+            let password = "";
+            if (protectFile) {
+                password = prompt("Enter a password to protect your file:");
+                if (!password) {
+                    alert("Password protection skipped.");
+                }
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('password', password);
+            
+            fetch('/upload', {
+                method: 'post',
+                body: formData
+            }).then(response => response.json())
+            .then(data => {
+                console.log("Server Response:", data);
+                if (data.exists) {
+
+                    // If the file exists, prompt the user
+                    if (confirm(data.message)) {
+                        const replaceData = new FormData();
+                        replaceData.append('file', file);
+                        replaceData.append('password', password);
+                        fetch('/confirm-replace', { 
+                            method: 'POST', 
+                            //headers: { 'Content-Type': 'application/json' },
+                            body: replaceData
+                        }).then(res => res.json())
+                        .then(response => {
+                            //
+                            alert(`File replaced successfully: ${file.name}`);
+
+                            //
+                            loadUploadedImages(response.files); // Reload files after upload
+                        }).catch(error => {
+                            console.error('Error replacing file:', error);
+                        });
+                    } else {
+                        alert(`upload cancelled:}`);
+                        loadUploadedImages(); // Reload files
+                    }
+                }else {
+                    // Successful new upload - update UI with the returned files
+                    alert(`File uploaded successfully: ${file.name}`);
+                    loadUploadedImages(data.files); // Use the files list from the response
+                }
+            }).catch(error => {
+                console.error('Error during file upload:', error);
+            });
+        }
+
+        function openFile(filename) {
+            fetch(`/file/${filename}`)
+                .then(response => {
+                    if (response.status === 403) {
+                        return response.json().then(data => {
+                            if (data.error === 'Password required for this file') {
+                                let password = prompt("This file is password-protected. Enter the password:");
+                                if (password) {
+                                    return fetch(`/file/${filename}?password=${password}`)
+                                        .then(res => {
+                                            if (res.status === 403) {
+                                                alert("Incorrect password!");
+                                                throw new Error("Incorrect password");
+                                            }
+                                            return res.blob();
+                                        });
+                                } else {
+                                    throw new Error("Password not entered");
+                                }
+                            }
+                        });
+                    } else if (response.ok) {
+                        return response.blob();
+                    } else {
+                        throw new Error("File not found or another error occurred.");
+                    }
+                })
+                .then(blob => {
+                    if (blob) {
+                        const url = window.URL.createObjectURL(blob);
+                        const win = window.open(url, '_blank');
+                        win.focus();
+                    }
+                })
+                .catch(error => console.error("Error fetching file:", error));
+        }
+
+        function deleteFile(filename) {
+            if (confirm(`Are you sure you want to move the file "${filename}" to trash?`)) {
+                fetch(`/file/${filename}/trash`, {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert(`File "${filename}" moved to trash successfully.`);
+                        loadUploadedImages(); // Reload files after moving to trash
+                    } else {
+                        alert(`Failed to move file "${filename}" to trash.`);
+                    }
+                })
+                .catch(error => console.error('Error moving file to trash:', error));
+            }
+        }
+
+        function openFileContent(content) {
+            // Logic to display the content of the file (e.g., in a text area or modal)
+            console.log("Opening file:", content);
+            // You can use any UI logic to show the content of the file here.
+        }
+
+        function loadUploadedImages(files = []) {
+            const imageList = document.getElementById('imageList');
+            imageList.innerHTML = ''; // Clear the list first
+
+            if (files.length === 0) {
+                fetch('/folder')
+                    .then(response => response.json())
+                    .then(filesData => {
+                        if (filesData.length === 0) {
+                            imageList.innerHTML = '<p>No files uploaded yet.</p>';
+                            return;
+                        }
+
+                        fetch('/files/starred')
+                            .then(res => res.json())
+                            .then(starredData => {
+                                filesData.forEach(file => {
+                                    const isStarred = file.starred === 1; // Ensure this checks the correct property
+                                    const fileItem = document.createElement('div');
+                                    fileItem.classList.add('file-item');
+                                    fileItem.innerHTML = `
+                                        <div onclick="openFile('${file.filename}')">
+                                            <i class="material-icons">${isStarred ? 'star' : 'star_border'}</i> ${file.filename}
+                                        </div>
+                                        <div style="margin-top: 5px;">
+                                            <button onclick="deleteFile('${file.filename}')" class="waves-effect waves-light btn red">Delete</button>
+                                            <button onclick="toggleStar('${file.filename}')" class="waves-effect waves-light btn ${isStarred ? 'yellow darken-2' : 'grey lighten-1'}">
+                                                <i class="material-icons left">${isStarred ? 'star' : 'star_border'}</i>${isStarred ? 'Unstar' : 'Star'}
+                                            </button>
+                                            <button onclick="compressFile('${file.filename}')" class="waves-effect waves-light btn blue">
+                                                <i class="material-icons left">compress</i>Compress
+                                            </button>
+                                        </div>`;
+                                    imageList.appendChild(fileItem);
+                                });
+
+                                document.getElementById('uploadedImages').style.display = 'block';
+                            })
+                            .catch(error => {
+                                console.error('Error loading starred files:', error);
+                            });
+                    })
+                    .catch(error => {
+                        console.error('Error loading files:', error);
+                    });
+            } else {
+                files.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.classList.add('file-item');
+                    fileItem.innerHTML = `
+                        <div onclick="openFile('${file.filename}')">
+                            <i class="material-icons">insert_drive_file</i> ${file.filename}
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <button onclick="deleteFile('${file.filename}')" class="waves-effect waves-light btn red">Delete</button>
+                            <button onclick="toggleStar('${file.filename}')" class="waves-effect waves-light btn yellow darken-2">
+                                <i class="material-icons left">star</i>Star
+                            </button>
+                            <button onclick="compressFile('${file.filename}')" class="waves-effect waves-light btn blue">
+                                <i class="material-icons left">compress</i>Compress
+                            </button>
+                        </div>
+                    `;
+                    imageList.appendChild(fileItem);
+                });
+
+                document.getElementById('uploadedImages').style.display = 'block';
+            }
+        }
+
+        function toggleStar(filename) {
+            const button = document.querySelector(`button[onclick="toggleStar('${filename}')"]`);
+            const isCurrentlyStarred = button.classList.contains('yellow'); // Check if the button is yellow (starred)
+
+            fetch(`/file/${filename}/star`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ starred: !isCurrentlyStarred }) // Toggle the current state
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the button's appearance based on the new star status
+                    if (data.starred) {
+                        button.classList.remove('grey', 'lighten-1');
+                        button.classList.add('yellow', 'darken-2');
+                        button.innerHTML = `<i class="material-icons left">star</i>Unstar`;
+                    } else {
+                        button.classList.remove('yellow', 'darken-2');
+                        button.classList.add('grey', 'lighten-1');
+                        button.innerHTML = `<i class="material-icons left">star_border</i>Star`;
+                    }
+
+                    // Reload the starred files section
+                    loadStarredFiles();
+                } else {
+                    alert(data.message || 'Failed to toggle star status.');
+                }
+            })
+            .catch(error => {
+                console.error("Error toggling star:", error);
+                alert("Could not toggle star for the file.");
+            });
+        }
+
+        function compressFile(filename) {
+            if (confirm(`Are you sure you want to compress the file "${filename}"?`)) {
+                fetch(`/compress/${filename}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`File compressed successfully: ${data.filename}`);
+                        loadUploadedImages(); // Reload files after compression
+                    } else {
+                        alert(`Failed to compress file: ${data.error}`);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error compressing file:', error);
+                    alert('An error occurred while compressing the file.');
+                });
+            }
+        }
+
+        function createFolder() {
+            const folderName = prompt("Enter folder name:");
+            if (folderName) {
+                const foldersList = document.getElementById("foldersList");
+                const folderDiv = document.createElement("div");
+                folderDiv.classList.add("folder");
+                folderDiv.innerHTML = `
+                    <div class="card-panel blue lighten-1 white-text">
+                        <i class="material-icons">folder</i> ${folderName}
+                    </div>
+                `;
+                foldersList.appendChild(folderDiv);
+            }
+        }
+
+        window.onload = function() {
+            loadUploadedImages(); 
+        };
+
+        function loadStarredFiles() {
+            const starredFilesList = document.getElementById('starredFilesList');
+            starredFilesList.innerHTML = ''; // Clear the list
+
+            fetch('/files/starred')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.starredFiles || data.starredFiles.length === 0) {
+                        starredFilesList.innerHTML = '<p>No starred files yet.</p>';
+                        return;
+                    }
+
+                    data.starredFiles.forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.classList.add('file-item');
+                        fileItem.innerHTML = `
+                            <div onclick="openFile('${file}')">
+                                <i class="material-icons yellow-text text-darken-2">star</i> ${file}
+                            </div>
+                            <div style="margin-top: 5px;">
+                                <button onclick="toggleStar('${file}')" class="waves-effect waves-light btn grey lighten-1">
+                                    <i class="material-icons left">star_border</i> Unstar
+                                </button>
+                                <button onclick="deleteFile('${file}')" class="waves-effect waves-light btn red">Delete</button>
+                            </div>
+                        `;
+                        starredFilesList.appendChild(fileItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading starred files:', error);
+                    starredFilesList.innerHTML = '<p>Could not load starred files.</p>';
+                });
+        }
+
+        function loadTrashFiles() {
+            const trashFilesList = document.getElementById('trashFilesList');
+            trashFilesList.innerHTML = ''; // Clear the list
+
+            fetch('/files/trash')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.trashFiles || data.trashFiles.length === 0) {
+                        trashFilesList.innerHTML = '<p>No files in trash.</p>';
+                        return;
+                    }
+
+                    data.trashFiles.forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.classList.add('file-item');
+                        fileItem.innerHTML = `
+                            <div>
+                                <i class="material-icons">delete</i> ${file.filename}
+                            </div>
+                            <div style="margin-top: 5px;">
+                                <button onclick="restoreFile('${file.filename}')" class="waves-effect waves-light btn green">
+                                    <i class="material-icons left">restore</i>Restore
+                                </button>
+                                <button onclick="permanentlyDeleteFile('${file.filename}')" class="waves-effect waves-light btn red">
+                                    <i class="material-icons left">delete_forever</i>Delete Permanently
+                                </button>
+                            </div>
+                        `;
+                        trashFilesList.appendChild(fileItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading trash files:', error);
+                    trashFilesList.innerHTML = '<p>Could not load trash files.</p>';
+                });
+        }
+
+        function restoreFile(filename) {
+            fetch(`/file/${filename}/restore`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert(`File "${filename}" restored successfully.`);
+                    loadTrashFiles(); // Reload trash files after restoring
+                    loadUploadedImages(); // Reload uploaded files
+                } else {
+                    alert(`Failed to restore file "${filename}".`);
+                }
+            })
+            .catch(error => console.error('Error restoring file:', error));
+        }
+
+        function permanentlyDeleteFile(filename) {
+            if (confirm(`Are you sure you want to permanently delete the file "${filename}"?`)) {
+                fetch(`/file/${filename}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert(`File "${filename}" deleted permanently.`);
+                        loadTrashFiles(); // Reload trash files after deletion
+                    } else {
+                        alert(`Failed to delete file "${filename}" permanently.`);
+                    }
+                })
+                .catch(error => console.error('Error deleting file permanently:', error));
+            }
+        }
+
+        function logoutUser() {
+            document.querySelector('.logout-btn').disabled = true;
+            
+            fetch('/logout', {
+                method: 'GET',
+                credentials: 'include'
+            })
+            .then(response => {
+                window.location.href = '/login';
+            })
+            .catch(error => {
+                console.error('Error during logout:', error);
+                alert('Failed to logout. Please try again.');
+                document.querySelector('.logout-btn').disabled = false;
+            });
+        }
+
+        let selectedFolderId = null;
+
+        function selectFolder(folderId) {
+            selectedFolderId = folderId; // Store the selected folder ID
+            alert(`Folder selected: ${folderId}`);
+        }
+    </script>
+</body>
+</html>
